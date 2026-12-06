@@ -30,9 +30,9 @@
       <tr class="hover:bg-gray-50">
         <td class="border border-gray-300 px-3 py-2">{{ check.id }}</td>
         <td class="border border-gray-300 px-3 py-2">{{ check.status_code }}</td>
-        <td class="border border-gray-300 px-3 py-2">{{ check.h1 or '' }}</td>
-        <td class="border border-gray-300 px-3 py-2">{{ check.title or '' }}</td>
-        <td class="border border-gray-300 px-3 py-2">{{ check.description or '' }}</td>
+        <td class="border border-gray-300 px-3 py-2">{{ (check.h1 or '') | truncate(200) }}</td>
+        <td class="border border-gray-300 px-3 py-2">{{ (check.title or '') | truncate(200) }}</td>
+        <td class="border border-gray-300 px-3 py-2">{{ (check.description or '') | truncate(200) }}</td>
         <td class="border border-gray-300 px-3 py-2">{{ check.created_at.strftime('%Y-%m-%d') }}</td>
       </tr>
       {% endfor %}

@@ -13,6 +13,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from page_analyzer.database import get_session
 from page_analyzer.models import Url, UrlCheck
+from page_analyzer.seo import extract_seo
 from page_analyzer.settings import settings
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -188,7 +189,14 @@ async def url_checks_create(
             status_code=303,
         )
 
-    check = UrlCheck(url_id=id, status_code=response.status_code)
+    seo = extract_seo(response.text)
+    check = UrlCheck(
+        url_id=id,
+        status_code=response.status_code,
+        h1=seo['h1'],
+        title=seo['title'],
+        description=seo['description'],
+    )
     session.add(check)
     await session.commit()
 
