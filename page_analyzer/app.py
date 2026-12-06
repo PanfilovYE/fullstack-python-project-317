@@ -66,7 +66,7 @@ async def urls_create(
 
     parsed = urlparse(url)
     if (
-        not parsed.scheme
+        parsed.scheme not in ('http', 'https')
         or not parsed.netloc
         or '.' not in parsed.netloc
         or parsed.netloc.startswith('.')
