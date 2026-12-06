@@ -200,7 +200,7 @@ async def url_checks_create(
     session.add(check)
     await session.commit()
 
-    flash(request, 'Проверка успешно добавлена', 'success')
+    flash(request, 'Страница успешно проверена', 'success')
     return RedirectResponse(
         url=request.url_for('url_show', id=id),
         status_code=303,
