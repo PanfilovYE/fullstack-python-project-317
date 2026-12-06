@@ -10,19 +10,68 @@
 ## Стек
 
 - Python
+- FastAPI
+- uv
+- ruff
+- pytest
 
 ## Установка
-
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
 
 ```bash
 git clone https://github.com/PanfilovYE/fullstack-python-project-317.git
 cd fullstack-python-project-317
+uv sync
+```
+
+Скопируйте `.env.example` в `.env` и заполните переменные:
+
+```bash
+cp .env.example .env
+```
+
+```
+SECRET_KEY=your-secret-key
+DATABASE_URL=your-database-url
 ```
 
 ## Использование
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+Запуск в режиме разработки (с автоперезагрузкой):
+
+```bash
+make dev
+```
+
+Запуск в продакшене:
+
+```bash
+make start
+```
+
+Линтер:
+
+```bash
+make lint
+```
+
+Тесты:
+
+```bash
+make test
+```
+
+Или напрямую через `uv`:
+
+```bash
+uv run fastapi dev --port 8000
+uv run fastapi run --port 8000 --workers 4
+uv run ruff check .
+uv run pytest -vv
+```
+
+## Демо
+
+Приложение: <!-- вставьте ссылку на задеплоенное приложение -->
 
 ---
 
