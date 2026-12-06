@@ -1,0 +1,28 @@
+[project]
+name = "fullstack-python-project-317"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi[standard]>=0.165.2",
+    "pydantic-settings>=2.16.4",
+]
+
+[tool.fastapi]
+entrypoint = "page_analyzer.app:app"
+
+[tool.ruff]
+line-length = 80
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
