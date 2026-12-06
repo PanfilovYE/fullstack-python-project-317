@@ -13,14 +13,22 @@
     </tr>
   </thead>
   <tbody>
-    {% for url in urls %}
+    {% for item in urls %}
     <tr class="hover:bg-gray-50">
-      <td class="border border-gray-300 px-3 py-2">{{ url.id }}</td>
+      <td class="border border-gray-300 px-3 py-2">{{ item.url.id }}</td>
       <td class="border border-gray-300 px-3 py-2">
-        <a class="text-blue-600 hover:underline" href="/urls/{{ url.id }}">{{ url.name }}</a>
+        <a class="text-blue-600 hover:underline" href="/urls/{{ item.url.id }}">{{ item.url.name }}</a>
       </td>
-      <td class="border border-gray-300 px-3 py-2"></td>
-      <td class="border border-gray-300 px-3 py-2"></td>
+      <td class="border border-gray-300 px-3 py-2">
+        {% if item.last_check %}
+          {{ item.last_check.created_at.strftime('%Y-%m-%d') }}
+        {% endif %}
+      </td>
+      <td class="border border-gray-300 px-3 py-2">
+        {% if item.last_check and item.last_check.status_code %}
+          {{ item.last_check.status_code }}
+        {% endif %}
+      </td>
     </tr>
     {% endfor %}
   </tbody>

@@ -5,8 +5,16 @@
   <h1 class="text-2xl font-bold text-gray-900 mb-4">{{ url.name }}</h1>
   <p class="text-gray-600 mb-6">ID: {{ url.id }}</p>
 
+  <form method="post" action="/urls/{{ url.id }}/checks" class="mb-6">
+    <input
+      type="submit"
+      class="cursor-pointer rounded bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
+      value="Запустить проверку"
+    />
+  </form>
+
   <h2 class="text-xl font-semibold text-gray-900 mb-4">Проверки</h2>
-  <table class="w-full border border-gray-300 text-left">
+  <table class="w-full border border-gray-300 text-left" data-test="checks">
     <thead>
       <tr>
         <th class="border border-gray-300 px-3 py-2">ID</th>
@@ -15,9 +23,15 @@
       </tr>
     </thead>
     <tbody>
-      <tr>
-        <td class="border border-gray-300 px-3 py-2" colspan="3">Проверок пока нет</td>
+      {% for check in checks %}
+      <tr class="hover:bg-gray-50">
+        <td class="border border-gray-300 px-3 py-2">{{ check.id }}</td>
+        <td class="border border-gray-300 px-3 py-2">{{ check.created_at.strftime('%Y-%m-%d') }}</td>
+        <td class="border border-gray-300 px-3 py-2">
+          {% if check.status_code %}{{ check.status_code }}{% endif %}
+        </td>
       </tr>
+      {% endfor %}
     </tbody>
   </table>
 </div>

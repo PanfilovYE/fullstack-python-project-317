@@ -11,7 +11,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from starlette.middleware.sessions import SessionMiddleware
 
 from page_analyzer.database import get_session
-from page_analyzer.models import Url
+from page_analyzer.models import Url, UrlCheck
 from page_analyzer.settings import settings
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -109,10 +109,24 @@ async def urls_list(request: Request, session: SessionDep):
         select(Url).order_by(Url.created_at.desc()),
     )
     urls = result.all()
+
+    urls_with_checks = []
+    for url in urls:
+        checks_result = await session.exec(
+            select(UrlCheck)
+            .where(UrlCheck.url_id == url.id)
+            .order_by(UrlCheck.created_at.desc()),
+        )
+        last_check = checks_result.first()
+        urls_with_checks.append({'url': url, 'last_check': last_check})
+
     return templates.TemplateResponse(
         request=request,
         name='urls.html',
-        context={'urls': urls, 'messages': get_flashed_messages(request)},
+        context={
+            'urls': urls_with_checks,
+            'messages': get_flashed_messages(request),
+        },
     )
 
 
@@ -130,8 +144,44 @@ async def url_show(
             status_code=303,
         )
 
+    checks_result = await session.exec(
+        select(UrlCheck)
+        .where(UrlCheck.url_id == id)
+        .order_by(UrlCheck.created_at.desc()),
+    )
+    checks = checks_result.all()
+
     return templates.TemplateResponse(
         request=request,
         name='url.html',
-        context={'url': url, 'messages': get_flashed_messages(request)},
+        context={
+            'url': url,
+            'checks': checks,
+            'messages': get_flashed_messages(request),
+        },
+    )
+
+
+@app.post('/urls/{id}/checks', name='url_checks_create')
+async def url_checks_create(
+    request: Request,
+    id: int,
+    session: SessionDep,
+):
+    url = await session.get(Url, id)
+    if not url:
+        flash(request, 'Страница не найдена', 'danger')
+        return RedirectResponse(
+            url=request.url_for('urls_list'),
+            status_code=303,
+        )
+
+    check = UrlCheck(url_id=id)
+    session.add(check)
+    await session.commit()
+
+    flash(request, 'Проверка успешно добавлена', 'success')
+    return RedirectResponse(
+        url=request.url_for('url_show', id=id),
+        status_code=303,
     )
