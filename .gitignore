@@ -1,2 +1,6 @@
 .env
 .venv
+node_modules/
+page_analyzer/static/css/main.css
+__pycache__/
+*.pyc

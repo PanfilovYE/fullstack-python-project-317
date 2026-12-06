@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Анализатор страниц{% endblock %}</title>
+    <link href="{{ url_for('static', path='css/main.css') }}" rel="stylesheet" />
+  </head>
+  <body class="min-h-screen bg-gray-50 flex flex-col">
+    <nav class="bg-white border-b border-gray-200">
+      <div class="max-w-5xl mx-auto px-4 py-4">
+        <a href="/" class="text-xl font-bold text-gray-900">Анализатор страниц</a>
+      </div>
+    </nav>
+
+    <main class="flex-grow">
+      <div class="max-w-5xl mx-auto px-4 py-8">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+
+    <footer class="border-t border-gray-200 py-4 text-center text-sm text-gray-500">
+      created by <a href="https://hexlet.io" target="_blank" rel="noreferrer" class="text-blue-600 hover:underline">Hexlet</a>
+    </footer>
+  </body>
+</html>

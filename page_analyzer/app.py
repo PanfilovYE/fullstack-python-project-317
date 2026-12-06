@@ -1,10 +1,23 @@
-from fastapi import FastAPI
+from pathlib import Path
 
-from page_analyzer.settings import settings
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+BASE_DIR = Path(__file__).resolve().parent
 
 app = FastAPI()
 
+app.mount('/static', StaticFiles(directory=BASE_DIR / 'static'), name='static')
 
-@app.get('/')
-def index():
-    return {'status': 'ok', 'has_secret': bool(settings.secret_key)}
+templates = Jinja2Templates(directory=BASE_DIR / 'templates')
+
+
+@app.get('/', response_class=HTMLResponse)
+def index(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name='index.html',
+        context={},
+    )

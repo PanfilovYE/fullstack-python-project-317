@@ -1,11 +1,15 @@
 PORT ?= 8000
 
-setup: install
+setup: install build-css
 
 install:
 	uv sync
+	npm ci
 
-build: install
+build: install build-css
+
+build-css:
+	npm run build:css
 
 dev:
 	uv run fastapi dev --port $(PORT)

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+  <h1 class="text-4xl font-bold text-gray-900 mb-4">Анализатор страниц</h1>
+  <p class="text-gray-600 mb-8">Бесплатно проверяйте сайты на SEO-пригодность</p>
+
+  <form action="/urls" method="post" class="flex justify-center gap-3">
+    <label for="url-name" class="sr-only">Url для проверки</label>
+    <input
+      type="text"
+      id="url-name"
+      name="url"
+      placeholder="https://www.example.com"
+      value=""
+      class="w-full rounded text-lg"
+      required=""
+    />
+    <input
+      type="submit"
+      class="cursor-pointer rounded bg-blue-600 px-8 py-2 text-lg font-medium text-white uppercase hover:bg-blue-700"
+      value="Проверить"
+    />
+  </form>
+
+  {% if message %}
+  <div role="alert" class="mt-4 p-4 rounded bg-green-100 text-green-800">
+    {{ message }}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
