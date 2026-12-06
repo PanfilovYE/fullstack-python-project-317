@@ -65,7 +65,12 @@ async def urls_create(
         errors.append('URL длиннее 255 символов')
 
     parsed = urlparse(url)
-    if not parsed.scheme or not parsed.netloc:
+    if (
+        not parsed.scheme
+        or not parsed.netloc
+        or '.' not in parsed.netloc
+        or parsed.netloc.startswith('.')
+    ):
         errors.append('Некорректный URL')
 
     if errors:
