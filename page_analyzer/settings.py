@@ -3,8 +3,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    secret_key: str
-    database_url: str
+    secret_key: str = 'test-secret-key'
+    database_url: str = 'sqlite+aiosqlite:///./test.db'
 
     model_config = SettingsConfigDict(
         env_file='.env',
