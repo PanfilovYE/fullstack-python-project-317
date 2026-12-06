@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import Annotated
 from urllib.parse import urlparse
 
+import httpx
 from fastapi import Depends, FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -176,7 +177,18 @@ async def url_checks_create(
             status_code=303,
         )
 
-    check = UrlCheck(url_id=id)
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            response = await client.get(url.name)
+            response.raise_for_status()
+    except httpx.HTTPError:
+        flash(request, 'Произошла ошибка при проверке', 'danger')
+        return RedirectResponse(
+            url=request.url_for('url_show', id=id),
+            status_code=303,
+        )
+
+    check = UrlCheck(url_id=id, status_code=response.status_code)
     session.add(check)
     await session.commit()
 
