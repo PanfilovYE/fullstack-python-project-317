@@ -40,7 +40,7 @@ def get_flashed_messages(request: Request) -> list:
 
 def normalize_url(raw: str) -> str:
     parsed = urlparse(raw)
-    return f'{parsed.scheme}://{parsed.netloc}'
+    return f'{parsed.scheme.lower()}://{parsed.netloc.lower()}'
 
 
 @app.get('/', response_class=HTMLResponse, name='index')
@@ -56,22 +56,22 @@ def index(request: Request):
 async def urls_create(
     request: Request,
     session: SessionDep,
-    url: str = Form(...),
+    url: str = Form(''),
 ):
     errors = []
     if not url:
         errors.append('URL обязателен')
-    if len(url) > 255:
+    elif len(url) > 255:
         errors.append('URL длиннее 255 символов')
-
-    parsed = urlparse(url)
-    if (
-        parsed.scheme not in ('http', 'https')
-        or not parsed.netloc
-        or '.' not in parsed.netloc
-        or parsed.netloc.startswith('.')
-    ):
-        errors.append('Некорректный URL')
+    else:
+        parsed = urlparse(url)
+        if (
+            parsed.scheme not in ('http', 'https')
+            or not parsed.netloc
+            or '.' not in parsed.netloc
+            or parsed.netloc.startswith('.')
+        ):
+            errors.append('Некорректный URL')
 
     if errors:
         for error in errors:

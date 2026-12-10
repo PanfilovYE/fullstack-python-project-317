@@ -71,7 +71,7 @@ uv run pytest -vv
 
 ## Демо
 
-Приложение: <!-- вставьте ссылку на задеплоенное приложение -->
+Приложение: https://pythonproject-317-panfilovye.msk1.amvera.tech/
 
 ---
 
@@ -85,6 +85,4 @@ uv run pytest -vv
 ## О Хекслете
 
 [Хекслет](https://ru.hexlet.io/) — школа программирования: авторские программы обучения с практикой, поддержкой наставников и реальными проектами, которые остаются в резюме. Этот репозиторий — один из таких проектов.
-Приложение: https://pythonproject-317-panfilovye.msk1.amvera.tech/
 
-Приложение: https://pythonproject-317-panfilovye.msk1.amvera.tech/
