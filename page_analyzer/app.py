@@ -7,6 +7,7 @@ from fastapi import Depends, FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from sqlalchemy import and_, func
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from starlette.middleware.sessions import SessionMiddleware
@@ -112,20 +113,34 @@ async def urls_create(
 
 @app.get('/urls', response_class=HTMLResponse, name='urls_list')
 async def urls_list(request: Request, session: SessionDep):
-    result = await session.exec(
-        select(Url).order_by(Url.created_at.desc()),
-    )
-    urls = result.all()
-
-    urls_with_checks = []
-    for url in urls:
-        checks_result = await session.exec(
-            select(UrlCheck)
-            .where(UrlCheck.url_id == url.id)
-            .order_by(UrlCheck.created_at.desc()),
+    last_check_subq = (
+        select(
+            UrlCheck.url_id,
+            func.max(UrlCheck.created_at).label('last_created_at'),
         )
-        last_check = checks_result.first()
-        urls_with_checks.append({'url': url, 'last_check': last_check})
+        .group_by(UrlCheck.url_id)
+        .subquery()
+    )
+
+    stmt = (
+        select(Url, UrlCheck)
+        .outerjoin(last_check_subq, Url.id == last_check_subq.c.url_id)
+        .outerjoin(
+            UrlCheck,
+            and_(
+                UrlCheck.url_id == last_check_subq.c.url_id,
+                UrlCheck.created_at == last_check_subq.c.last_created_at,
+            ),
+        )
+        .order_by(Url.created_at.desc())
+    )
+
+    result = await session.exec(stmt)
+    rows = result.all()
+
+    urls_with_checks = [
+        {'url': url, 'last_check': check} for url, check in rows
+    ]
 
     return templates.TemplateResponse(
         request=request,
